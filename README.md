@@ -20,23 +20,21 @@ Requires **Python 3.12+**.
 
 The runtime library uses the Python standard library only.
 
-## Development tests (through Slice 2)
+## Development tests (through Slice 3)
 
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest -q \
-  tests/unit/test_ids.py \
-  tests/unit/test_canonical.py \
-  tests/unit/test_digest.py \
-  tests/unit/test_validate.py \
-  tests/conformance/test_canonical_vectors.py \
-  tests/conformance/test_identity_digest_vectors.py
+  tests/unit \
+  tests/conformance \
+  tests/adapter \
+  tests/concurrency/test_memory_concurrent_append.py
 ```
 
 ## Implementation status
 
-**Slice 2:** Slice 1 foundation plus payload/event/acceptance digests,
-`event_id` computation, and storage-independent candidate validation with
-golden vectors.
+**Slice 3:** In-memory ledger/stream creation, sealed append with
+duplicate/conflict handling, GetEvent / ListChildren / Tips, and concurrency
+tests.
 
-Append, persistence, query, and replay are not implemented yet.
+Durable SQLite storage and replay are not implemented yet.

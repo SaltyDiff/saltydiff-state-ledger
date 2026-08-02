@@ -28,6 +28,7 @@ class ErrorCode(StrEnum):
     MUTATION_FORBIDDEN = "MUTATION_FORBIDDEN"
     UNAUTHORIZED = "UNAUTHORIZED"
     INTERNAL = "INTERNAL"
+    CREATION_CONFLICT = "CREATION_CONFLICT"
 
 
 # Stable messages keyed by code (do not include variable detail).
@@ -47,6 +48,7 @@ _STABLE_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.MUTATION_FORBIDDEN: "mutation forbidden",
     ErrorCode.UNAUTHORIZED: "unauthorized",
     ErrorCode.INTERNAL: "internal error",
+    ErrorCode.CREATION_CONFLICT: "creation conflict",
 }
 
 
