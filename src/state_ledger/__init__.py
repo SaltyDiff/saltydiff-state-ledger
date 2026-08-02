@@ -1,4 +1,4 @@
-"""State Ledger — public surface (Slice 5)."""
+"""State Ledger — public surface."""
 
 from state_ledger.api import StateLedger
 from state_ledger.canonical import assert_timestamp, canonicalize, loads_strict, value_depth
@@ -70,4 +70,4 @@ __all__ = [
     "value_depth",
 ]
 
-__version__ = "0.1.0a1"
+__version__ = "0.1.0"

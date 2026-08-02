@@ -115,6 +115,34 @@ COVERAGE_MATRIX: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("ancestor_replay", ("tests/adapter/test_replay.py",)),
     ("sqlite_restart_persistence", ("tests/durable/test_sqlite_persistence.py",)),
     ("corruption_fail_closed", ("tests/durable/test_sqlite_schema.py",)),
+    (
+        "root_contract_authority",
+        ("CONTRACT.md", "tests/unit/test_contract_authority.py"),
+    ),
+    (
+        "public_facade_api",
+        (
+            "tests/unit/test_public_api_surface.py",
+            "tests/unit/test_contract_authority.py",
+        ),
+    ),
+    ("creation_conflicts", ("tests/adapter/test_create.py",)),
+    (
+        "unsupported_replay_mode",
+        ("tests/adapter/test_replay.py",),
+    ),
+    (
+        "missing_ancestors_target",
+        ("tests/adapter/test_replay.py",),
+    ),
+    (
+        "public_version_0_1_0",
+        ("tests/unit/test_contract_authority.py", "pyproject.toml"),
+    ),
+    (
+        "internal_modules_non_contractual",
+        ("CONTRACT.md", "tests/unit/test_contract_authority.py"),
+    ),
     ("clean_package_import", ()),  # exercised by this gate's install phase
 )
 

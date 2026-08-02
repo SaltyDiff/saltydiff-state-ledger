@@ -10,9 +10,14 @@ python -m state_ledger.qualify
 Qualification is **offline**. It does not require network services or external
 repositories.
 
+Normative behavior is defined solely by root [`CONTRACT.md`](../CONTRACT.md).
+The coverage matrix in `docs/CONTRACT_COVERAGE.md` maps that contract to tests.
+`docs/CONTRACT_v0.1.md` is a historical pointer only.
+
 ## What the gate runs
 
-1. Static sealed-contract coverage audit (`docs/CONTRACT_COVERAGE.md` matrix)
+1. Static sealed-contract coverage audit (`docs/CONTRACT_COVERAGE.md` matrix),
+   including presence of root `CONTRACT.md`
 2. Full pytest tree: `tests/unit`, `tests/conformance`, `tests/adapter`,
    `tests/concurrency`, `tests/durable`
 3. Deterministic subset re-run (2 rounds):

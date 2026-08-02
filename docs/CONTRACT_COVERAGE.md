@@ -1,7 +1,10 @@
 # Sealed v0.1 contract → test coverage matrix
 
-This matrix maps sealed §19 categories and clarified requirements to existing tests.
-Status reflects the repository at Slice 6 qualification authoring.
+This matrix maps categories from root [`CONTRACT.md`](../CONTRACT.md) (sole
+normative authority) to existing tests. Status reflects the repository at the
+v0.1.0 gold-preparation surface.
+
+`docs/CONTRACT_v0.1.md` is a non-normative historical pointer only.
 
 | # | Category | Covering tests | Status |
 | --- | --- | --- | --- |
@@ -23,6 +26,13 @@ Status reflects the repository at Slice 6 qualification authoring.
 | 16 | Mutation absence + immutability | `test_public_api_surface.py`, `test_query.py::test_immutability_*`, `test_replay_determinism_and_immutability` | covered |
 | 17 | Concurrent same-id append | `tests/concurrency/test_memory_concurrent_append.py`, `test_sqlite_concurrent_append.py` | covered |
 | 18 | Crash atomicity | `tests/durable/test_sqlite_atomicity.py` | covered |
+| 19 | Root `CONTRACT.md` authority | `tests/unit/test_contract_authority.py` | covered |
+| 20 | Public façade API | `test_public_api_surface.py`, `test_contract_authority.py` | covered |
+| 21 | Creation conflicts | `tests/adapter/test_create.py` | covered |
+| 22 | Unsupported replay mode | `tests/adapter/test_replay.py::test_unknown_mode_rejected` | covered |
+| 23 | Missing ancestors target | `tests/adapter/test_replay.py::test_empty_stream_replay` | covered |
+| 24 | Public version `0.1.0` | `tests/unit/test_contract_authority.py` | covered |
+| 25 | Internal modules non-contractual | `tests/unit/test_contract_authority.py`, root `CONTRACT.md` Authority | covered |
 
 ## Clarified / implementation requirements
 
@@ -37,3 +47,4 @@ Status reflects the repository at Slice 6 qualification authoring.
 | SQLite restart persistence | `tests/durable/test_sqlite_persistence.py` | covered |
 | Corruption fail-closed | `tests/durable/test_sqlite_schema.py` | covered |
 | Clean package import | exercised by `python -m state_ledger.qualify` install phase | covered by gate |
+| Historical pointer path | `tests/unit/test_contract_authority.py` | covered |
