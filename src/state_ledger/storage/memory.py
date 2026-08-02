@@ -332,3 +332,25 @@ class MemoryStorage:
                 if not self._children.get((lid, sid, eid)):
                     tips.append(eid)
             return tuple(sorted(tips))
+
+    def snapshot_events(
+        self, ledger_id: Identifier, stream_id: Identifier
+    ) -> tuple[AcceptedEvent, ...]:
+        """Capture all accepted events under one lock; return safe copies.
+
+        Sorted by numeric ``sequence_token`` ascending (acceptance order).
+        """
+        lid = assert_id(ledger_id)
+        sid = assert_id(stream_id)
+        with self._lock:
+            if lid not in self._ledgers:
+                raise LedgerError(ErrorCode.LEDGER_NOT_FOUND)
+            if (lid, sid) not in self._streams:
+                raise LedgerError(ErrorCode.STREAM_NOT_FOUND)
+            events = [
+                event
+                for (l, s, _eid), event in self._events.items()
+                if l == lid and s == sid
+            ]
+            events.sort(key=lambda e: int(e.sequence_token))
+            return tuple(_safe_event(e) for e in events)

@@ -85,3 +85,12 @@ class Storage(Protocol):
     def tips(
         self, ledger_id: Identifier, stream_id: Identifier
     ) -> tuple[Identifier, ...]: ...
+
+    def snapshot_events(
+        self, ledger_id: Identifier, stream_id: Identifier
+    ) -> tuple[AcceptedEvent, ...]:
+        """Return a safe immutable snapshot of all accepted events in a stream.
+
+        Ordering is ascending numeric ``sequence_token`` (acceptance order).
+        """
+        ...

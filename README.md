@@ -20,7 +20,7 @@ Requires **Python 3.12+**.
 
 The runtime library uses the Python standard library only.
 
-## Development tests (through Slice 3)
+## Development tests (through Slice 4)
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -33,8 +33,7 @@ python -m pytest -q \
 
 ## Implementation status
 
-**Slice 3:** In-memory ledger/stream creation, sealed append with
-duplicate/conflict handling, GetEvent / ListChildren / Tips, and concurrency
-tests.
+**Slice 4:** Deterministic replay modes (`acceptance`, `causal`, `ancestors`)
+over in-memory accepted-event snapshots.
 
-Durable SQLite storage and replay are not implemented yet.
+Durable SQLite storage is not implemented yet.

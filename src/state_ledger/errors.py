@@ -29,6 +29,8 @@ class ErrorCode(StrEnum):
     UNAUTHORIZED = "UNAUTHORIZED"
     INTERNAL = "INTERNAL"
     CREATION_CONFLICT = "CREATION_CONFLICT"
+    REPLAY_MODE_UNSUPPORTED = "REPLAY_MODE_UNSUPPORTED"
+    EVENT_NOT_FOUND = "EVENT_NOT_FOUND"
 
 
 # Stable messages keyed by code (do not include variable detail).
@@ -49,6 +51,8 @@ _STABLE_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.UNAUTHORIZED: "unauthorized",
     ErrorCode.INTERNAL: "internal error",
     ErrorCode.CREATION_CONFLICT: "creation conflict",
+    ErrorCode.REPLAY_MODE_UNSUPPORTED: "replay mode unsupported",
+    ErrorCode.EVENT_NOT_FOUND: "event not found",
 }
 
 

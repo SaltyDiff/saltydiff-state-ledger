@@ -6,6 +6,8 @@ from typing import Any, Mapping, Sequence
 
 from state_ledger import append as append_mod
 from state_ledger import query as query_mod
+from state_ledger import replay as replay_mod
+from state_ledger.replay import ReplayMode
 from state_ledger.storage import Clock
 from state_ledger.storage.memory import MemoryStorage
 from state_ledger.types import (
@@ -81,3 +83,19 @@ class StateLedger:
         self, ledger_id: Identifier, stream_id: Identifier
     ) -> tuple[Identifier, ...]:
         return query_mod.tips(self._storage, ledger_id, stream_id)
+
+    def replay(
+        self,
+        ledger_id: Identifier,
+        stream_id: Identifier,
+        mode: ReplayMode | str,
+        *,
+        event_id: Identifier | None = None,
+    ) -> tuple[AcceptedEvent, ...]:
+        return replay_mod.replay(
+            self._storage,
+            ledger_id,
+            stream_id,
+            mode,
+            event_id=event_id,
+        )
