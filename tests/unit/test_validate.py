@@ -207,3 +207,11 @@ def test_correlation_exact_keys() -> None:
     with pytest.raises(LedgerError) as ei:
         validate_candidate_shape(d)
     assert ei.value.code == ErrorCode.MALFORMED
+
+
+def test_operation_length_limit() -> None:
+    d = _valid_dict(operation="a" * 129)
+    with pytest.raises(LedgerError) as ei:
+        validate_candidate_shape(d)
+    assert ei.value.code == ErrorCode.MALFORMED
+    assert ei.value.message == "malformed value"

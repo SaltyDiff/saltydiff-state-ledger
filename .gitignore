@@ -10,6 +10,8 @@ build/
 .venv/
 venv/
 qual-result.json
+qual-summary.txt
 qual-results.xml
+qualification/out/
 *.db
 .DS_Store

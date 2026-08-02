@@ -20,7 +20,14 @@ Requires **Python 3.12+**.
 
 The runtime library uses the Python standard library only.
 
-## Development tests (through Slice 5)
+## Adapters (v0.1)
+
+Standalone v0.1 includes:
+
+- `MemoryStorage` — in-process adapter for tests and embedding
+- `SqliteStorage` — durable single-process SQLite adapter
+
+## Development tests
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -32,9 +39,19 @@ python -m pytest -q \
   tests/durable
 ```
 
+## Standalone qualification
+
+Offline qualification gate (requires the `[dev]` extra for pytest):
+
+```bash
+python -m state_ledger.qualify
+```
+
+This runs the full approved test tree, deterministic repeat checks, and a clean
+temporary-environment install/import smoke test. Receipts are written under
+`qualification/out/` (not committed). See `docs/QUALIFICATION.md`.
+
 ## Implementation status
 
-**Slice 5:** SQLite durable adapter with transactional append, restart
-persistence, rollback fault injection, and parity with MemoryStorage.
-
-Final qualification packaging is not implemented yet.
+**Slice 6:** Standalone offline qualification gate. Pre-release version remains
+`0.1.0a1`. No package publication, host integration, or multi-host claims.
