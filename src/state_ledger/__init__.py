@@ -1,18 +1,54 @@
-"""State Ledger — Slice 1 public surface."""
+"""State Ledger — public surface (Slice 2)."""
 
-from state_ledger.canonical import canonicalize, loads_strict, value_depth
+from state_ledger.canonical import assert_timestamp, canonicalize, loads_strict, value_depth
+from state_ledger.digest import (
+    compute_acceptance_digest,
+    compute_event_digest,
+    compute_event_id,
+    compute_payload_digest,
+    event_digest_material,
+    event_id_material,
+)
 from state_ledger.errors import ErrorCode, LedgerError
 from state_ledger.ids import assert_id
-from state_ledger.types import Identifier, JSONValue
+from state_ledger.types import (
+    ENVELOPE_SCHEMA_V1,
+    AcceptanceDigestInput,
+    CandidateEvent,
+    Identifier,
+    JSONValue,
+    ValidatedCandidate,
+)
+from state_ledger.validate import (
+    candidate_from_json,
+    validate_candidate,
+    validate_candidate_shape,
+    verify_candidate_digests,
+)
 
 __all__ = [
+    "ENVELOPE_SCHEMA_V1",
+    "AcceptanceDigestInput",
+    "CandidateEvent",
     "ErrorCode",
     "Identifier",
     "JSONValue",
     "LedgerError",
+    "ValidatedCandidate",
     "assert_id",
+    "assert_timestamp",
+    "candidate_from_json",
     "canonicalize",
+    "compute_acceptance_digest",
+    "compute_event_digest",
+    "compute_event_id",
+    "compute_payload_digest",
+    "event_digest_material",
+    "event_id_material",
     "loads_strict",
+    "validate_candidate",
+    "validate_candidate_shape",
+    "verify_candidate_digests",
     "value_depth",
 ]
 

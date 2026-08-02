@@ -20,19 +20,23 @@ Requires **Python 3.12+**.
 
 The runtime library uses the Python standard library only.
 
-## Development tests (Slice 1)
+## Development tests (through Slice 2)
 
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest -q \
   tests/unit/test_ids.py \
   tests/unit/test_canonical.py \
-  tests/conformance/test_canonical_vectors.py
+  tests/unit/test_digest.py \
+  tests/unit/test_validate.py \
+  tests/conformance/test_canonical_vectors.py \
+  tests/conformance/test_identity_digest_vectors.py
 ```
 
 ## Implementation status
 
-**Slice 1 only:** packaging foundation, deterministic error codes, identifier
-validation, and owned canonical JSON encoding/parsing with golden vectors.
+**Slice 2:** Slice 1 foundation plus payload/event/acceptance digests,
+`event_id` computation, and storage-independent candidate validation with
+golden vectors.
 
-The complete ledger (append, storage, replay) is not implemented yet.
+Append, persistence, query, and replay are not implemented yet.

@@ -44,6 +44,31 @@ def is_timestamp_string(value: str) -> bool:
     return _TIMESTAMP_RE.fullmatch(value) is not None
 
 
+def assert_timestamp(value: object) -> str:
+    """Validate sealed timestamp syntax and real UTC calendar components.
+
+    Returns the exact input string unchanged when valid.
+    """
+    if not isinstance(value, str) or not is_timestamp_string(value):
+        raise LedgerError(ErrorCode.MALFORMED, detail="timestamp syntax")
+    from datetime import datetime, timezone
+
+    try:
+        dt = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%fZ").replace(
+            tzinfo=timezone.utc
+        )
+    except ValueError as exc:
+        raise LedgerError(ErrorCode.MALFORMED, detail="timestamp calendar") from exc
+    millis = dt.microsecond // 1000
+    normalized = (
+        f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d}"
+        f"T{dt.hour:02d}:{dt.minute:02d}:{dt.second:02d}.{millis:03d}Z"
+    )
+    if normalized != value:
+        raise LedgerError(ErrorCode.MALFORMED, detail="timestamp normalization")
+    return value
+
+
 def value_depth(value: Any) -> int:
     """Return nesting depth per the module depth-counting rule."""
     if isinstance(value, dict):

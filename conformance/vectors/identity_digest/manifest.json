@@ -1,0 +1,140 @@
+{
+  "schema": "state-ledger-identity-digest-vectors-v1",
+  "cases": [
+    {
+      "id": "payload_digest_hello",
+      "action": "payload_digest",
+      "payload": {
+        "hello": "world",
+        "n": 1
+      },
+      "expect_digest": "32b769982a3a6e2df120530b06dcbaf1e8f75e004ceea92ac3e91bd7a248d728"
+    },
+    {
+      "id": "payload_digest_empty",
+      "action": "payload_digest",
+      "payload": {},
+      "expect_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "event_id_parent_order_independent",
+      "action": "event_id",
+      "material": {
+        "attempt_id": "att:1",
+        "classification": "observed",
+        "envelope_schema": "state-ledger-envelope-v1",
+        "ledger_id": "led:demo",
+        "lineage_gap": false,
+        "operation": "task.start",
+        "parents": [
+          "evt:b_parent",
+          "evt:a_parent"
+        ],
+        "payload_digest": "32b769982a3a6e2df120530b06dcbaf1e8f75e004ceea92ac3e91bd7a248d728",
+        "recording_mode": "native",
+        "stream_id": "str:demo"
+      },
+      "parents_alternate_order": [
+        "evt:a_parent",
+        "evt:b_parent"
+      ],
+      "expect_event_id": "evt:93cb99aaf05e6cb3ef1ca0e13cf73d782c58a7cf3e78c6d44716fcd75f0ad5a1"
+    },
+    {
+      "id": "event_digest_native",
+      "action": "event_digest",
+      "fields": {
+        "actor_id": "act:alice",
+        "attempt_id": "att:1",
+        "classification": "observed",
+        "correlation": null,
+        "envelope_schema": "state-ledger-envelope-v1",
+        "event_id": "evt:93cb99aaf05e6cb3ef1ca0e13cf73d782c58a7cf3e78c6d44716fcd75f0ad5a1",
+        "ledger_id": "led:demo",
+        "lineage_gap": false,
+        "metadata": {
+          "note": "x"
+        },
+        "occurred_at": "2026-08-02T20:00:00.000Z",
+        "operation": "task.start",
+        "parents": [
+          "evt:b_parent",
+          "evt:a_parent"
+        ],
+        "payload": {
+          "hello": "world",
+          "n": 1
+        },
+        "payload_digest": "32b769982a3a6e2df120530b06dcbaf1e8f75e004ceea92ac3e91bd7a248d728",
+        "recording_mode": "native",
+        "stream_id": "str:demo",
+        "subject_id": "sub:demo"
+      },
+      "expect_digest": "abdeb0ea8cadf407f814b99a670b6c97e5e91ad60c8d986a899def3fc4bc0c17"
+    },
+    {
+      "id": "acceptance_digest",
+      "action": "acceptance_digest",
+      "accepted_at": "2026-08-02T20:00:01.000Z",
+      "event_digest": "abdeb0ea8cadf407f814b99a670b6c97e5e91ad60c8d986a899def3fc4bc0c17",
+      "sequence_token": "1",
+      "expect_digest": "6074f3cb48dd5aa5b6da6120dc21362752dd7fe37e5028d422c4c1eb2681a76d"
+    },
+    {
+      "id": "imported_gap_vs_root_ids_differ",
+      "action": "event_id_pair",
+      "gap": {
+        "attempt_id": "att:gap",
+        "classification": "observed",
+        "envelope_schema": "state-ledger-envelope-v1",
+        "ledger_id": "led:demo",
+        "lineage_gap": true,
+        "operation": "legacy.step",
+        "parents": [],
+        "payload_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "recording_mode": "imported",
+        "stream_id": "str:imp"
+      },
+      "root": {
+        "attempt_id": "att:gap",
+        "classification": "observed",
+        "envelope_schema": "state-ledger-envelope-v1",
+        "ledger_id": "led:demo",
+        "lineage_gap": false,
+        "operation": "legacy.step",
+        "parents": [],
+        "payload_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "recording_mode": "imported",
+        "stream_id": "str:imp"
+      },
+      "expect_gap_event_id": "evt:e0a25eb21f6927d5407a8aa0b7e1edc570e41121fe8a62357134fd01eb322d07",
+      "expect_root_event_id": "evt:b467d80fa451e46dd648474c7712f3d441b77c0b44c46e140e9a9a9befdee71d"
+    },
+    {
+      "id": "validate_native_candidate",
+      "action": "validate_candidate_file",
+      "path": "valid_native_candidate.json"
+    },
+    {
+      "id": "reject_wrong_payload_digest",
+      "action": "validate_candidate_file_error",
+      "path": "bad_payload_digest.json",
+      "expect_error": "DIGEST_MISMATCH",
+      "expect_message": "digest mismatch"
+    },
+    {
+      "id": "reject_wrong_event_id",
+      "action": "validate_candidate_file_error",
+      "path": "bad_event_id.json",
+      "expect_error": "IDENTITY_MISMATCH",
+      "expect_message": "event identity mismatch"
+    },
+    {
+      "id": "reject_native_lineage_gap",
+      "action": "validate_candidate_file_error",
+      "path": "bad_native_gap.json",
+      "expect_error": "MALFORMED",
+      "expect_message": "malformed value"
+    }
+  ]
+}
