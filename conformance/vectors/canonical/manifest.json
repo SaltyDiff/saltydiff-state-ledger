@@ -1,0 +1,164 @@
+{
+  "schema": "state-ledger-canonical-vectors-v1",
+  "depth_rule": "Scalars have depth 0. Arrays/objects have depth 1+max(children) or 1 if empty. Max depth 32.",
+  "key_order_rule": "Object keys sorted by Unicode code-point lexicographic order (sealed UTF-8 codepoint order).",
+  "cases": [
+    {
+      "id": "accept_null",
+      "action": "roundtrip",
+      "json_text": "null",
+      "expect_canonical_utf8": "null"
+    },
+    {
+      "id": "accept_true",
+      "action": "roundtrip",
+      "json_text": "true",
+      "expect_canonical_utf8": "true"
+    },
+    {
+      "id": "accept_false",
+      "action": "roundtrip",
+      "json_text": "false",
+      "expect_canonical_utf8": "false"
+    },
+    {
+      "id": "accept_zero",
+      "action": "roundtrip",
+      "json_text": "0",
+      "expect_canonical_utf8": "0"
+    },
+    {
+      "id": "accept_int_min",
+      "action": "roundtrip",
+      "json_text": "-9007199254740991",
+      "expect_canonical_utf8": "-9007199254740991"
+    },
+    {
+      "id": "accept_int_max",
+      "action": "roundtrip",
+      "json_text": "9007199254740991",
+      "expect_canonical_utf8": "9007199254740991"
+    },
+    {
+      "id": "accept_empty_array",
+      "action": "roundtrip",
+      "json_text": "[]",
+      "expect_canonical_utf8": "[]"
+    },
+    {
+      "id": "accept_nested_array",
+      "action": "roundtrip",
+      "json_text": "[1,[2,3],4]",
+      "expect_canonical_utf8": "[1,[2,3],4]"
+    },
+    {
+      "id": "accept_empty_object",
+      "action": "roundtrip",
+      "json_text": "{}",
+      "expect_canonical_utf8": "{}"
+    },
+    {
+      "id": "accept_object_key_order",
+      "action": "roundtrip",
+      "json_text": "{\"b\":1,\"a\":2,\"A\":3}",
+      "expect_canonical_utf8": "{\"A\":3,\"a\":2,\"b\":1}"
+    },
+    {
+      "id": "accept_object_key_order_codepoint",
+      "action": "roundtrip",
+      "json_text": "{\"\u00e9\":1,\"e\":2}",
+      "expect_canonical_utf8": "{\"e\":2,\"\u00e9\":1}"
+    },
+    {
+      "id": "accept_unicode_string",
+      "action": "roundtrip",
+      "json_text": "\"caf\u00e9 \u0730\"",
+      "expect_canonical_utf8": "\"caf\u00e9 \u0730\""
+    },
+    {
+      "id": "accept_string_escapes",
+      "action": "roundtrip",
+      "json_text": "\"\\\"\\\\\\u0000\\u0001\\u001f\"",
+      "expect_canonical_utf8": "\"\\\"\\\\\\u0000\\u0001\\u001f\""
+    },
+    {
+      "id": "accept_depth_32",
+      "action": "roundtrip",
+      "json_text_file": "depth_32.json",
+      "expect_canonical_file": "depth_32.json"
+    },
+    {
+      "id": "reject_int_below_min",
+      "action": "canonicalize_json",
+      "json_text": "-9007199254740992",
+      "expect_error": "LIMIT_EXCEEDED"
+    },
+    {
+      "id": "reject_int_above_max",
+      "action": "canonicalize_json",
+      "json_text": "9007199254740992",
+      "expect_error": "LIMIT_EXCEEDED"
+    },
+    {
+      "id": "reject_float_json",
+      "action": "loads_strict",
+      "json_text": "1.0",
+      "expect_error": "UNSUPPORTED_VALUE"
+    },
+    {
+      "id": "reject_float_exponent_json",
+      "action": "loads_strict",
+      "json_text": "1e2",
+      "expect_error": "UNSUPPORTED_VALUE"
+    },
+    {
+      "id": "reject_negative_float_json",
+      "action": "loads_strict",
+      "json_text": "-0.5",
+      "expect_error": "UNSUPPORTED_VALUE"
+    },
+    {
+      "id": "reject_nan_json_text",
+      "action": "loads_strict",
+      "json_text": "NaN",
+      "expect_error": "UNSUPPORTED_VALUE"
+    },
+    {
+      "id": "reject_infinity_json_text",
+      "action": "loads_strict",
+      "json_text": "Infinity",
+      "expect_error": "UNSUPPORTED_VALUE"
+    },
+    {
+      "id": "reject_neg_infinity_json_text",
+      "action": "loads_strict",
+      "json_text": "-Infinity",
+      "expect_error": "UNSUPPORTED_VALUE"
+    },
+    {
+      "id": "reject_duplicate_keys",
+      "action": "loads_strict",
+      "json_text": "{\"a\":1,\"a\":2}",
+      "expect_error": "MALFORMED"
+    },
+    {
+      "id": "reject_malformed_json",
+      "action": "loads_strict",
+      "json_text": "{",
+      "expect_error": "MALFORMED"
+    },
+    {
+      "id": "reject_depth_33",
+      "action": "canonicalize_json",
+      "json_text_file": "depth_33.json",
+      "expect_error": "LIMIT_EXCEEDED"
+    },
+    {
+      "id": "reject_max_bytes",
+      "action": "canonicalize_json",
+      "json_text": "\"abcd\"",
+      "max_bytes": 3,
+      "expect_error": "LIMIT_EXCEEDED"
+    }
+  ]
+}
