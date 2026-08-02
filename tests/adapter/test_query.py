@@ -9,8 +9,7 @@ from state_ledger import ErrorCode, LedgerError, StateLedger
 from .conftest import build_candidate, make_clock, prepare_stream
 
 
-def test_get_event_and_absent() -> None:
-    sl = StateLedger()
+def test_get_event_and_absent(sl: StateLedger) -> None:
     prepare_stream(sl)
     cand = build_candidate()
     sl.append(cand, clock=make_clock("2026-08-02T12:00:00.000Z"))
@@ -20,14 +19,12 @@ def test_get_event_and_absent() -> None:
     assert sl.get_event("led:a", "str:a", "evt:" + "0" * 64) is None
 
 
-def test_list_children_unknown_parent_empty() -> None:
-    sl = StateLedger()
+def test_list_children_unknown_parent_empty(sl: StateLedger) -> None:
     prepare_stream(sl)
     assert sl.list_children("led:a", "str:a", "evt:" + "f" * 64) == ()
 
 
-def test_tips_empty_root_branch_join() -> None:
-    sl = StateLedger()
+def test_tips_empty_root_branch_join(sl: StateLedger) -> None:
     prepare_stream(sl)
     assert sl.tips("led:a", "str:a") == ()
 
@@ -56,8 +53,7 @@ def test_tips_empty_root_branch_join() -> None:
     assert sl.tips("led:a", "str:a") == (join["event_id"],)
 
 
-def test_immutability_of_nested_payload_and_metadata() -> None:
-    sl = StateLedger()
+def test_immutability_of_nested_payload_and_metadata(sl: StateLedger) -> None:
     prepare_stream(sl)
     cand = build_candidate(
         payload={"nested": {"x": 1}, "arr": [1, 2]},
@@ -90,8 +86,7 @@ def test_immutability_of_nested_payload_and_metadata() -> None:
     assert again.parents == ()
 
 
-def test_query_requires_stream() -> None:
-    sl = StateLedger()
+def test_query_requires_stream(sl: StateLedger) -> None:
     sl.create_ledger("led:a", ["state-ledger-envelope-v1"], clock=make_clock("2026-08-02T10:00:00.000Z"))
     with pytest.raises(LedgerError) as ei:
         sl.tips("led:a", "str:missing")

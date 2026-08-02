@@ -1,4 +1,4 @@
-"""State Ledger — public surface (Slice 4)."""
+"""State Ledger — public surface (Slice 5)."""
 
 from state_ledger.api import StateLedger
 from state_ledger.canonical import assert_timestamp, canonicalize, loads_strict, value_depth
@@ -15,6 +15,7 @@ from state_ledger.ids import assert_id
 from state_ledger.replay import ReplayMode
 from state_ledger.storage import default_utc_clock
 from state_ledger.storage.memory import MemoryStorage
+from state_ledger.storage.sqlite import SqliteStorage
 from state_ledger.types import (
     ENVELOPE_SCHEMA_V1,
     AcceptanceDigestInput,
@@ -47,6 +48,7 @@ __all__ = [
     "LedgerError",
     "MemoryStorage",
     "ReplayMode",
+    "SqliteStorage",
     "StateLedger",
     "Stream",
     "ValidatedCandidate",

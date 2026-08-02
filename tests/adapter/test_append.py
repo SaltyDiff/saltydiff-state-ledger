@@ -15,8 +15,7 @@ from state_ledger import (
 from .conftest import build_candidate, make_clock, prepare_stream
 
 
-def test_native_root_child_branch_join() -> None:
-    sl = StateLedger()
+def test_native_root_child_branch_join(sl: StateLedger) -> None:
     prepare_stream(sl)
     clock = make_clock("2026-08-02T12:00:00.000Z")
 
@@ -60,8 +59,7 @@ def test_native_root_child_branch_join() -> None:
     assert set(sl.tips("led:a", "str:a")) == {join["event_id"]}
 
 
-def test_imported_root_gap_and_inferred() -> None:
-    sl = StateLedger()
+def test_imported_root_gap_and_inferred(sl: StateLedger) -> None:
     prepare_stream(sl, stream_id="str:imp")
     root = build_candidate(
         stream_id="str:imp",
@@ -90,8 +88,7 @@ def test_imported_root_gap_and_inferred() -> None:
     assert sl.append(inferred, clock=make_clock("2026-08-02T12:00:02.000Z")).status == "accepted"
 
 
-def test_schema_disallowed_by_ledger() -> None:
-    sl = StateLedger()
+def test_schema_disallowed_by_ledger(sl: StateLedger) -> None:
     sl.create_ledger(
         "led:a",
         ["state-ledger-envelope-v9"],
@@ -106,8 +103,7 @@ def test_schema_disallowed_by_ledger() -> None:
     assert ei.value.code == ErrorCode.SCHEMA_UNSUPPORTED
 
 
-def test_subject_mismatch() -> None:
-    sl = StateLedger()
+def test_subject_mismatch(sl: StateLedger) -> None:
     prepare_stream(sl, subject_id="sub:a")
     cand = build_candidate(subject_id="sub:other")
     with pytest.raises(LedgerError) as ei:
@@ -115,8 +111,7 @@ def test_subject_mismatch() -> None:
     assert ei.value.code == ErrorCode.SUBJECT_MISMATCH
 
 
-def test_acceptance_digest_matches_clock_and_sequence() -> None:
-    sl = StateLedger()
+def test_acceptance_digest_matches_clock_and_sequence(sl: StateLedger) -> None:
     prepare_stream(sl)
     cand = build_candidate()
     accepted_at = "2026-08-02T15:30:00.123Z"

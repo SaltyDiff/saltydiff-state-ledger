@@ -9,8 +9,7 @@ from state_ledger import ErrorCode, LedgerError, StateLedger
 from .conftest import build_candidate, make_clock, prepare_stream
 
 
-def test_missing_parent() -> None:
-    sl = StateLedger()
+def test_missing_parent(sl: StateLedger) -> None:
     prepare_stream(sl)
     cand = build_candidate(
         attempt_id="att:child",
@@ -22,8 +21,7 @@ def test_missing_parent() -> None:
     assert ei.value.code == ErrorCode.PARENT_MISSING
 
 
-def test_cross_stream_parent_invalid() -> None:
-    sl = StateLedger()
+def test_cross_stream_parent_invalid(sl: StateLedger) -> None:
     prepare_stream(sl, stream_id="str:a")
     prepare_stream(sl, stream_id="str:b", subject_id="sub:b")
     root = build_candidate(stream_id="str:a", attempt_id="att:root")
@@ -42,8 +40,7 @@ def test_cross_stream_parent_invalid() -> None:
     assert ei.value.code == ErrorCode.PARENT_INVALID
 
 
-def test_cross_ledger_parent_invalid() -> None:
-    sl = StateLedger()
+def test_cross_ledger_parent_invalid(sl: StateLedger) -> None:
     prepare_stream(sl, ledger_id="led:a", stream_id="str:a")
     prepare_stream(sl, ledger_id="led:b", stream_id="str:a", subject_id="sub:a")
     root = build_candidate(ledger_id="led:a", attempt_id="att:root")
@@ -59,8 +56,7 @@ def test_cross_ledger_parent_invalid() -> None:
     assert ei.value.code == ErrorCode.PARENT_INVALID
 
 
-def test_parent_edges_preserved() -> None:
-    sl = StateLedger()
+def test_parent_edges_preserved(sl: StateLedger) -> None:
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:root")
     sl.append(root, clock=make_clock("2026-08-02T12:00:00.000Z"))

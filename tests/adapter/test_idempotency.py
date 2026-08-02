@@ -9,8 +9,7 @@ from state_ledger import ErrorCode, LedgerError, StateLedger, compute_event_dige
 from .conftest import build_candidate, make_clock, prepare_stream
 
 
-def test_duplicate_returns_original_acceptance_fields() -> None:
-    sl = StateLedger()
+def test_duplicate_returns_original_acceptance_fields(sl: StateLedger) -> None:
     prepare_stream(sl)
     cand = build_candidate()
     first = sl.append(cand, clock=make_clock("2026-08-02T12:00:00.000Z"))
@@ -22,8 +21,7 @@ def test_duplicate_returns_original_acceptance_fields() -> None:
     assert second.event.acceptance_digest == first.event.acceptance_digest
 
 
-def test_duplicate_does_not_consume_sequence() -> None:
-    sl = StateLedger()
+def test_duplicate_does_not_consume_sequence(sl: StateLedger) -> None:
     prepare_stream(sl)
     a = build_candidate(attempt_id="att:a", payload={"i": 1})
     sl.append(a, clock=make_clock("2026-08-02T12:00:00.000Z"))
@@ -33,8 +31,7 @@ def test_duplicate_does_not_consume_sequence() -> None:
     assert r.event.sequence_token == "2"
 
 
-def test_identity_conflict_on_metadata_change() -> None:
-    sl = StateLedger()
+def test_identity_conflict_on_metadata_change(sl: StateLedger) -> None:
     prepare_stream(sl)
     base = build_candidate(metadata={"k": 1})
     sl.append(base, clock=make_clock("2026-08-02T12:00:00.000Z"))
@@ -68,8 +65,7 @@ def test_identity_conflict_on_metadata_change() -> None:
     assert r.event.sequence_token == "2"
 
 
-def test_distinct_event_id_same_payload_accepted() -> None:
-    sl = StateLedger()
+def test_distinct_event_id_same_payload_accepted(sl: StateLedger) -> None:
     prepare_stream(sl)
     payload = {"same": True}
     a = build_candidate(attempt_id="att:1", payload=payload)

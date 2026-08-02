@@ -7,6 +7,7 @@ import pytest
 from state_ledger import (
     ErrorCode,
     LedgerError,
+    MemoryStorage,
     ReplayMode,
     StateLedger,
 )
@@ -18,8 +19,7 @@ def _append(sl: StateLedger, cand: dict, ts: str):
     return sl.append(cand, clock=make_clock(ts))
 
 
-def test_unknown_mode_rejected() -> None:
-    sl = StateLedger()
+def test_unknown_mode_rejected(sl: StateLedger) -> None:
     prepare_stream(sl)
     with pytest.raises(LedgerError) as ei:
         sl.replay("led:a", "str:a", "not-a-mode")
@@ -27,8 +27,7 @@ def test_unknown_mode_rejected() -> None:
     assert ei.value.message == "replay mode unsupported"
 
 
-def test_empty_stream_replay() -> None:
-    sl = StateLedger()
+def test_empty_stream_replay(sl: StateLedger) -> None:
     prepare_stream(sl)
     assert sl.replay("led:a", "str:a", ReplayMode.ACCEPTANCE) == ()
     assert sl.replay("led:a", "str:a", ReplayMode.CAUSAL) == ()
@@ -42,9 +41,8 @@ def test_empty_stream_replay() -> None:
     assert ei.value.code == ErrorCode.EVENT_NOT_FOUND
 
 
-def test_acceptance_numeric_order_not_lexicographic() -> None:
+def test_acceptance_numeric_order_not_lexicographic(sl: StateLedger) -> None:
     """Force sequence tokens where lex order would put '10' before '2'."""
-    sl = StateLedger()
     prepare_stream(sl)
     # Append 11 events so we get sequence_token "10"
     ids = []
@@ -67,8 +65,7 @@ def test_acceptance_numeric_order_not_lexicographic() -> None:
     assert tokens.index("2") < tokens.index("10")
 
 
-def test_linear_chain_acceptance_and_causal() -> None:
-    sl = StateLedger()
+def test_linear_chain_acceptance_and_causal(sl: StateLedger) -> None:
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:r", payload={"n": 0})
     _append(sl, root, "2026-08-02T12:00:00.000Z")
@@ -101,8 +98,7 @@ def test_linear_chain_acceptance_and_causal() -> None:
     ]
 
 
-def test_branch_join_and_causal_tiebreak() -> None:
-    sl = StateLedger()
+def test_branch_join_and_causal_tiebreak(sl: StateLedger) -> None:
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:r")
     _append(sl, root, "2026-08-02T12:00:00.000Z")
@@ -138,8 +134,7 @@ def test_branch_join_and_causal_tiebreak() -> None:
     assert ids.index(b2["event_id"]) < ids.index(join["event_id"])
 
 
-def test_multiple_roots_tiebreak_by_sequence() -> None:
-    sl = StateLedger()
+def test_multiple_roots_tiebreak_by_sequence(sl: StateLedger) -> None:
     prepare_stream(sl)
     r1 = build_candidate(attempt_id="att:r1", payload={"r": 1})
     r2 = build_candidate(attempt_id="att:r2", payload={"r": 2})
@@ -149,8 +144,7 @@ def test_multiple_roots_tiebreak_by_sequence() -> None:
     assert [e.event_id for e in causal] == [r1["event_id"], r2["event_id"]]
 
 
-def test_imported_lineage_gap_is_root() -> None:
-    sl = StateLedger()
+def test_imported_lineage_gap_is_root(sl: StateLedger) -> None:
     prepare_stream(sl)
     gap = build_candidate(
         attempt_id="att:gap",
@@ -172,8 +166,7 @@ def test_imported_lineage_gap_is_root() -> None:
     assert [e.event_id for e in causal] == [gap["event_id"], child["event_id"]]
 
 
-def test_ancestors_subset_excludes_sibling() -> None:
-    sl = StateLedger()
+def test_ancestors_subset_excludes_sibling(sl: StateLedger) -> None:
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:r")
     _append(sl, root, "2026-08-02T12:00:00.000Z")
@@ -200,8 +193,7 @@ def test_ancestors_subset_excludes_sibling() -> None:
     assert b["event_id"] not in ids
 
 
-def test_ancestors_multiparent_includes_both_branches() -> None:
-    sl = StateLedger()
+def test_ancestors_multiparent_includes_both_branches(sl: StateLedger) -> None:
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:r")
     _append(sl, root, "2026-08-02T12:00:00.000Z")
@@ -241,8 +233,7 @@ def test_ancestors_multiparent_includes_both_branches() -> None:
     assert len(ids) == 4
 
 
-def test_replay_determinism_and_immutability() -> None:
-    sl = StateLedger()
+def test_replay_determinism_and_immutability(sl: StateLedger) -> None:
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:r", payload={"nested": {"x": 1}})
     _append(sl, root, "2026-08-02T12:00:00.000Z")
@@ -256,8 +247,7 @@ def test_replay_determinism_and_immutability() -> None:
     assert third[0].payload["nested"]["x"] == 1  # type: ignore[index]
 
 
-def test_replay_isolated_from_later_appends() -> None:
-    sl = StateLedger()
+def test_replay_isolated_from_later_appends(sl: StateLedger) -> None:
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:r")
     _append(sl, root, "2026-08-02T12:00:00.000Z")
@@ -280,8 +270,9 @@ def test_replay_isolated_from_later_appends() -> None:
     assert len(full) == 2
 
 
-def test_defensive_unavailable_parent_fails_closed() -> None:
-    sl = StateLedger()
+def test_defensive_unavailable_parent_fails_closed(sl: StateLedger) -> None:
+    if not isinstance(sl.storage, MemoryStorage):
+        pytest.skip("memory-only corruption seam")
     prepare_stream(sl)
     root = build_candidate(attempt_id="att:r")
     _append(sl, root, "2026-08-02T12:00:00.000Z")
@@ -302,8 +293,9 @@ def test_defensive_unavailable_parent_fails_closed() -> None:
     assert ei.value.message == "internal error"
 
 
-def test_defensive_cycle_deadlock_fails_closed() -> None:
-    sl = StateLedger()
+def test_defensive_cycle_deadlock_fails_closed(sl: StateLedger) -> None:
+    if not isinstance(sl.storage, MemoryStorage):
+        pytest.skip("memory-only corruption seam")
     prepare_stream(sl)
     a = build_candidate(attempt_id="att:a", payload={"a": 1})
     _append(sl, a, "2026-08-02T12:00:00.000Z")
@@ -331,8 +323,7 @@ def test_defensive_cycle_deadlock_fails_closed() -> None:
     assert ei.value.code == ErrorCode.INTERNAL
 
 
-def test_ancestors_requires_event_id() -> None:
-    sl = StateLedger()
+def test_ancestors_requires_event_id(sl: StateLedger) -> None:
     prepare_stream(sl)
     with pytest.raises(LedgerError) as ei:
         sl.replay("led:a", "str:a", ReplayMode.ANCESTORS)

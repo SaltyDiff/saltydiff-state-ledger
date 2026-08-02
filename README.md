@@ -20,7 +20,7 @@ Requires **Python 3.12+**.
 
 The runtime library uses the Python standard library only.
 
-## Development tests (through Slice 4)
+## Development tests (through Slice 5)
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -28,12 +28,13 @@ python -m pytest -q \
   tests/unit \
   tests/conformance \
   tests/adapter \
-  tests/concurrency/test_memory_concurrent_append.py
+  tests/concurrency \
+  tests/durable
 ```
 
 ## Implementation status
 
-**Slice 4:** Deterministic replay modes (`acceptance`, `causal`, `ancestors`)
-over in-memory accepted-event snapshots.
+**Slice 5:** SQLite durable adapter with transactional append, restart
+persistence, rollback fault injection, and parity with MemoryStorage.
 
-Durable SQLite storage is not implemented yet.
+Final qualification packaging is not implemented yet.

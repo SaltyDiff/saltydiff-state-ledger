@@ -1,4 +1,4 @@
-"""Public façade for in-memory State Ledger operations."""
+"""Public façade for State Ledger operations."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from state_ledger import append as append_mod
 from state_ledger import query as query_mod
 from state_ledger import replay as replay_mod
 from state_ledger.replay import ReplayMode
-from state_ledger.storage import Clock
+from state_ledger.storage import Clock, Storage
 from state_ledger.storage.memory import MemoryStorage
 from state_ledger.types import (
     AcceptedEvent,
@@ -23,11 +23,13 @@ from state_ledger.types import (
 class StateLedger:
     """Facade over a Storage adapter (defaults to MemoryStorage)."""
 
-    def __init__(self, storage: MemoryStorage | None = None) -> None:
-        self._storage = storage if storage is not None else MemoryStorage()
+    def __init__(self, storage: Storage | None = None) -> None:
+        self._storage: Storage = (
+            storage if storage is not None else MemoryStorage()
+        )
 
     @property
-    def storage(self) -> MemoryStorage:
+    def storage(self) -> Storage:
         return self._storage
 
     def create_ledger(

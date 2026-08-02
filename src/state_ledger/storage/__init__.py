@@ -17,6 +17,9 @@ from state_ledger.types import (
 
 Clock = Callable[[], str]
 
+# Re-export adapters for convenience (imported lazily by consumers via package root).
+__all__ = ["Clock", "Storage", "default_utc_clock"]
+
 
 def default_utc_clock() -> str:
     """Return current UTC time as ``YYYY-MM-DDTHH:MM:SS.mmmZ``."""

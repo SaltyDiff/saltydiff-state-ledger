@@ -1,13 +1,15 @@
-"""Shared helpers for adapter-contract tests (memory now; SQLite later)."""
+"""Shared helpers for adapter-contract tests (memory + SQLite)."""
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 import pytest
 
 from state_ledger import (
     ENVELOPE_SCHEMA_V1,
+    MemoryStorage,
+    SqliteStorage,
     StateLedger,
     compute_event_digest,
     compute_event_id,
@@ -15,9 +17,17 @@ from state_ledger import (
 )
 
 
-@pytest.fixture
-def ledger() -> StateLedger:
-    return StateLedger()
+@pytest.fixture(params=["memory", "sqlite"])
+def sl(request: pytest.FixtureRequest, tmp_path) -> Iterator[StateLedger]:
+    """Parametrized façade over MemoryStorage and SqliteStorage."""
+    if request.param == "memory":
+        yield StateLedger(MemoryStorage())
+        return
+    store = SqliteStorage(tmp_path / "adapter.db")
+    try:
+        yield StateLedger(store)
+    finally:
+        store.close()
 
 
 def make_clock(fixed: str) -> Callable[[], str]:
@@ -97,17 +107,19 @@ def build_candidate(
 
 
 def prepare_stream(
-    sl: StateLedger,
+    ledger: StateLedger,
     *,
     ledger_id: str = "led:a",
     stream_id: str = "str:a",
     subject_id: str = "sub:a",
     clock: Callable[[], str] | None = None,
 ) -> None:
-    sl.create_ledger(
-        ledger_id, [ENVELOPE_SCHEMA_V1], clock=clock or make_clock("2026-08-02T10:00:00.000Z")
+    ledger.create_ledger(
+        ledger_id,
+        [ENVELOPE_SCHEMA_V1],
+        clock=clock or make_clock("2026-08-02T10:00:00.000Z"),
     )
-    sl.create_stream(
+    ledger.create_stream(
         ledger_id,
         stream_id,
         subject_id,

@@ -7,8 +7,7 @@ from state_ledger import StateLedger
 from .conftest import build_candidate, make_clock, prepare_stream
 
 
-def test_compound_address_isolation() -> None:
-    sl = StateLedger()
+def test_compound_address_isolation(sl: StateLedger) -> None:
     prepare_stream(sl, ledger_id="led:a", stream_id="str:same", subject_id="sub:a")
     prepare_stream(sl, ledger_id="led:b", stream_id="str:same", subject_id="sub:b")
 
